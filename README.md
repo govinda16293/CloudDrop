@@ -6,6 +6,7 @@ Engineering and Technology.
 
 **Live on AWS:** https://d1t82n20eqxrkk.cloudfront.net (stack `clouddrop`, region `ap-southeast-2`, Sydney)
 **Source:** https://github.com/govinda16293/CloudDrop
+**Submission files:** [`submission/`](submission) — proposal, architecture diagram, 5-page report
 
 Students sign in with their `@thapar.edu` e-mail, upload a file once, tag it with
 its subject code, semester and type, and everyone on campus can find it next

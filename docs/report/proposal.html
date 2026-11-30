@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CloudDrop — Project Proposal, UCS531</title>
+<style>
+  @page { size: A4; margin: 15mm 20mm 14mm 22mm; }
+  html, body { margin: 0; font: 12pt/1.3 "Times New Roman", Times, serif; color: #000; }
+  .head { display: flex; align-items: center; gap: 14pt; border-bottom: 1.2pt solid #000; padding-bottom: 8pt; margin-bottom: 10pt; }
+  .head img { width: 22mm; }
+  .head .t { flex: 1; }
+  .head .t div:first-child { font-size: 15pt; font-weight: bold; }
+  h1 { font-size: 16pt; text-align: center; margin: 6pt 0 2pt; }
+  .sub { text-align: center; font-style: italic; margin-bottom: 10pt; }
+  h2 { font-size: 12.5pt; margin: 7pt 0 2pt; text-transform: uppercase; }
+  p, li { text-align: justify; }
+  p { margin: 0 0 6pt; }
+  ol, ul { margin: 0 0 6pt; padding-left: 20pt; }
+  table { width: 100%; border-collapse: collapse; font-size: 11pt; margin: 4pt 0; }
+  td, th { border: 0.8pt solid #000; padding: 3pt 6pt; text-align: left; vertical-align: top; }
+  th { background: #e9e9e9; }
+  code { font: 10.5pt "Courier New", monospace; }
+</style>
+</head>
+<body>
+<div class="head">
+  <img src="thapar-logo.png" alt="Thapar Institute of Engineering and Technology logo">
+  <div class="t">
+    <div>Project Proposal — UCS531 Cloud Computing</div>
+    <div>Computer Science and Engineering Department, Thapar Institute of Engineering and Technology, Patiala</div>
+  </div>
+</div>
+
+<h1>CLOUDDROP</h1>
+<div class="sub">A Serverless Campus Resource Sharing Platform on AWS</div>
+
+<table>
+  <tr><th>Team member</th><th>Roll number</th><th>Lab group</th><th>Submitted to</th></tr>
+  <tr><td>Ashish Bajaj</td><td>1024030096</td><td rowspan="2">3C14</td><td rowspan="2">Prof. Anil Singh</td></tr>
+  <tr><td>Govind</td><td>1024030968</td></tr>
+</table>
+
+<h2>Problem Statement</h2>
+<p>Course material at Thapar — notes, lab manuals, slides and previous question papers — is scattered across WhatsApp groups, personal drives and e-mail. It is difficult to search, depends on individuals forwarding it, and is effectively lost at the end of every semester. There is no single, access-controlled place where students of the campus can share and find this material.</p>
+
+<h2>Proposed Solution</h2>
+<p>CloudDrop is a web application where students sign in with their college e-mail, upload a resource once, tag it with its subject code, semester and type, and let every student on campus search and download it. The application is built entirely on managed, serverless AWS services, so there is no server to maintain and it costs almost nothing when idle.</p>
+
+<h2>Objectives</h2>
+<ol>
+  <li>Allow only verified <code>@thapar.edu</code> users to sign up, sign in and reset passwords.</li>
+  <li>Store uploaded files in private cloud object storage, tagged by subject code, semester, type and keywords.</li>
+  <li>Let students search, filter, sort and download files through short-lived signed links.</li>
+  <li>Let uploaders delete their own files and give administrators usage and platform metrics.</li>
+  <li>Use only pay-per-use cloud services, so the system scales automatically with no server to maintain.</li>
+</ol>
+
+<h2>Cloud Services and Syllabus Topics</h2>
+<table>
+  <tr><th>AWS service</th><th>Purpose</th><th>UCS531 topic</th></tr>
+  <tr><td>S3 + CloudFront</td><td>Website hosting and file storage; global HTTPS delivery</td><td>Cloud storage, CDN</td></tr>
+  <tr><td>Cognito</td><td>Campus-only sign-up and sign-in</td><td>Identity and access management</td></tr>
+  <tr><td>API Gateway + Lambda</td><td>Application logic in Python functions</td><td>Serverless computing, FaaS</td></tr>
+  <tr><td>DynamoDB</td><td>File metadata</td><td>NoSQL cloud database</td></tr>
+  <tr><td>CloudWatch</td><td>Logs, metrics, alarms and dashboard</td><td>Monitoring</td></tr>
+  <tr><td>AWS SAM / CloudFormation</td><td>The whole stack defined and deployed as code</td><td>Infrastructure as code</td></tr>
+</table>
+
+</body>
+</html>

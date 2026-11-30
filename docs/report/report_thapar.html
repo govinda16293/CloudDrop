@@ -124,31 +124,9 @@
 </figure>
 <div class="cap">Fig. 1: System architecture of CloudDrop on AWS</div>
 
-<table>
-  <tr><th>Layer</th><th>AWS service</th><th>Role in CloudDrop</th></tr>
-  <tr><td>Delivery</td><td>CloudFront, private S3 bucket</td><td>Serves the React application over HTTPS; routes <code>/api/*</code> to API Gateway</td></tr>
-  <tr><td>Identity</td><td>Cognito, pre-sign-up Lambda</td><td>Accounts limited to <code>@thapar.edu</code>; e-mail confirmation; <code>admins</code> group</td></tr>
-  <tr><td>API</td><td>API Gateway (REST)</td><td>Validates the Cognito token on every request; throttling</td></tr>
-  <tr><td>Compute</td><td>AWS Lambda (Python 3.14)</td><td>File operations (upload, search, download, delete) and admin statistics</td></tr>
-  <tr><td>Database</td><td>DynamoDB (on-demand)</td><td>File metadata, indexed by subject and uploader</td></tr>
-  <tr><td>Storage</td><td>S3 (private, versioned)</td><td>File storage; 5-minute pre-signed upload and download URLs</td></tr>
-  <tr><td>Monitoring</td><td>CloudWatch</td><td>Logs, metrics, an alarm on API server errors, and an operations dashboard</td></tr>
-</table>
-<div class="cap">Table 1: AWS services used and their roles</div>
 
 <h1>3. Implementation</h1>
-<p>The frontend is a React 18 single-page application built with Vite and Tailwind CSS. The backend consists of Python Lambda functions without third-party packages, using the boto3 SDK provided by the Lambda runtime. Table 2 summarises how each feature is implemented.</p>
-<table>
-  <tr><th>Feature</th><th>Implementation</th></tr>
-  <tr><td>Authentication</td><td>Cognito via <code>amazon-cognito-identity-js</code>: sign-up, confirmation code, SRP sign-in, password reset</td></tr>
-  <tr><td>Upload</td><td>Lambda validates the details and returns a pre-signed S3 PUT URL; the browser uploads directly; a second call records the file in DynamoDB</td></tr>
-  <tr><td>Search</td><td>DynamoDB query by subject; filters for text, semester and type; sorting; paginated results</td></tr>
-  <tr><td>Download</td><td>Lambda issues a 5-minute pre-signed GET URL and increments the download count</td></tr>
-  <tr><td>Delete</td><td>Allowed only to the uploader or an administrator; S3 object and DynamoDB item removed together</td></tr>
-  <tr><td>Dashboard</td><td>Admin Lambda aggregates DynamoDB data and reads API Gateway and Lambda metrics from CloudWatch</td></tr>
-  <tr><td>Deployment</td><td>One script: <code>sam build</code>, <code>sam deploy</code>, website build, <code>aws s3 sync</code>, CloudFront invalidation</td></tr>
-</table>
-<div class="cap">Table 2: Implementation of the main features</div>
+<p>The frontend is a React 18 single-page application (Vite, Tailwind CSS) that signs users in with Cognito through <code>amazon-cognito-identity-js</code>. The backend is a set of Python Lambda functions with no third-party packages. To upload, a Lambda function validates the details and returns a pre-signed S3 URL; the browser sends the file straight to S3 and a second call records it in DynamoDB. Search queries DynamoDB by subject and filters by text, semester and type. Downloads use 5-minute pre-signed URLs and increment a counter. Only the uploader or an administrator can delete a file. The administrator dashboard aggregates DynamoDB data and reads API Gateway and Lambda metrics from CloudWatch. One script (<code>sam build</code>, <code>sam deploy</code>, <code>aws s3 sync</code>, CloudFront invalidation) deploys everything.</p>
 
 <h1>4. Cloud Computing Concepts Applied</h1>
 <table>
@@ -162,7 +140,7 @@
   <tr><td>Infrastructure as code</td><td>The complete stack is one SAM/CloudFormation template, deployed by one command</td></tr>
   <tr><td>Monitoring and elasticity</td><td>CloudWatch logs, metrics, alarm and dashboard; pay-per-use services that scale with demand</td></tr>
 </table>
-<div class="cap">Table 3: Mapping of syllabus topics to the project</div>
+<div class="cap">Table 1: Mapping of syllabus topics to the project</div>
 
 <h1>5. Security</h1>
 <ul>
@@ -178,13 +156,13 @@
 
 <h1>7. Working Demonstration</h1>
 <p>The following screenshots were captured from the live AWS deployment on 30 November 2026.</p>
-<figure><img src="../screenshots/1-sign-in.jpg" style="width:72%">
+<figure><img src="../screenshots/1-sign-in.jpg" style="width:58%">
 <div class="cap">Fig. 2: Sign-in page served through CloudFront; only <code>@thapar.edu</code> accounts are accepted</div></figure>
 <div class="row">
   <figure><img src="../screenshots/2-library.jpg"><div class="cap">Fig. 3: Library with search, filters and sorting</div></figure>
   <figure><img src="../screenshots/3-upload.jpg"><div class="cap">Fig. 4: Upload form (direct upload to S3)</div></figure>
 </div>
-<figure><img src="../screenshots/5-dashboard-cloudwatch.jpg" style="width:72%">
+<figure><img src="../screenshots/5-dashboard-cloudwatch.jpg" style="width:58%">
 <div class="cap">Fig. 5: Administrator dashboard with live CloudWatch metrics (10 API requests, 420 ms average latency, 9 Lambda invocations, 0 errors)</div></figure>
 
 <h1>8. Conclusion and Future Scope</h1>
@@ -194,8 +172,6 @@
 <ol class="refs">
   <li>Amazon Web Services, <i>AWS Lambda Developer Guide</i>, docs.aws.amazon.com/lambda.</li>
   <li>Amazon Web Services, <i>AWS Serverless Application Model Developer Guide</i>, docs.aws.amazon.com/serverless-application-model.</li>
-  <li>Amazon Web Services, <i>Amazon S3 User Guide: Sharing objects with presigned URLs</i>, docs.aws.amazon.com/AmazonS3.</li>
-  <li>Amazon Web Services, <i>Amazon Cognito Developer Guide</i>, docs.aws.amazon.com/cognito.</li>
   <li>Project source code and documentation: github.com/govinda16293/CloudDrop.</li>
 </ol>
 </body>
