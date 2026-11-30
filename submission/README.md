@@ -7,7 +7,7 @@ Ashish Bajaj (1024030096) · Govind (1024030968) · Lab group 3C14 · Submitted 
 | 1 | Project proposal (problem statement and objectives) | `1_Project_Proposal.pdf` (1 page) |
 | 2 | System architecture diagram | `2_Architecture_Diagram.pdf` and `2_Architecture_Diagram.png` |
 | 3 | Cloud deployment with demonstration | Live on AWS: https://d1t82n20eqxrkk.cloudfront.net (demo script below) |
-| 4 | Source code with README | https://github.com/govinda16293/CloudDrop |
+| 4 | Source code with README | https://github.com/govinda16293/CloudDrop (all links: `Links.pdf`) |
 | 5 | Project report with screenshots (max 5 pages) | `5_Project_Report.pdf` (5 pages including title page) |
 
 ## Cloud deployment (AWS, region ap-southeast-2, Sydney)

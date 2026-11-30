@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CloudDrop — Links</title>
+<style>
+  @page { size: A4; margin: 18mm 20mm 16mm 22mm; }
+  html, body { margin: 0; font: 12pt/1.45 "Times New Roman", Times, serif; color: #000; }
+  .head { display: flex; align-items: center; gap: 14pt; border-bottom: 1.2pt solid #000; padding-bottom: 8pt; margin-bottom: 12pt; }
+  .head img { width: 24mm; }
+  .head .t div:first-child { font-size: 16pt; font-weight: bold; }
+  h2 { font-size: 12.5pt; text-transform: uppercase; margin: 12pt 0 4pt; }
+  table { width: 100%; border-collapse: collapse; font-size: 11.5pt; }
+  td, th { border: 0.8pt solid #000; padding: 5pt 7pt; text-align: left; vertical-align: top; }
+  th { background: #e9e9e9; }
+  td:first-child { width: 34%; font-weight: bold; }
+  a { color: #0b4fa8; word-break: break-all; }
+  .note { font-size: 10.5pt; margin-top: 10pt; }
+</style>
+</head>
+<body>
+<div class="head">
+  <img src="thapar-logo.png" alt="Thapar Institute of Engineering and Technology logo">
+  <div class="t">
+    <div>CloudDrop — Project Links</div>
+    <div>UCS531 Cloud Computing · Ashish Bajaj (1024030096), Govind (1024030968) · Lab group 3C14 · Prof. Anil Singh</div>
+  </div>
+</div>
+
+<h2>Cloud deployment (AWS, ap-southeast-2 Sydney)</h2>
+<table>
+  <tr><th>What</th><th>Link</th></tr>
+  <tr><td>Live application</td><td><a href="https://d1t82n20eqxrkk.cloudfront.net">https://d1t82n20eqxrkk.cloudfront.net</a></td></tr>
+  <tr><td>CloudFormation stack <i>clouddrop</i></td><td><a href="https://ap-southeast-2.console.aws.amazon.com/cloudformation/home?region=ap-southeast-2#/stacks">https://ap-southeast-2.console.aws.amazon.com/cloudformation/home?region=ap-southeast-2#/stacks</a></td></tr>
+  <tr><td>CloudWatch dashboard</td><td><a href="https://ap-southeast-2.console.aws.amazon.com/cloudwatch/home?region=ap-southeast-2#dashboards:name=clouddrop-overview">https://ap-southeast-2.console.aws.amazon.com/cloudwatch/home?region=ap-southeast-2#dashboards:name=clouddrop-overview</a></td></tr>
+</table>
+
+<h2>Source code</h2>
+<table>
+  <tr><th>What</th><th>Link</th></tr>
+  <tr><td>GitHub repository (with README)</td><td><a href="https://github.com/govinda16293/CloudDrop">https://github.com/govinda16293/CloudDrop</a></td></tr>
+  <tr><td>Submission files</td><td><a href="https://github.com/govinda16293/CloudDrop/tree/main/submission">https://github.com/govinda16293/CloudDrop/tree/main/submission</a></td></tr>
+  <tr><td>Architecture documentation</td><td><a href="https://github.com/govinda16293/CloudDrop/blob/main/docs/ARCHITECTURE.md">https://github.com/govinda16293/CloudDrop/blob/main/docs/ARCHITECTURE.md</a></td></tr>
+  <tr><td>Deployment guide</td><td><a href="https://github.com/govinda16293/CloudDrop/blob/main/docs/DEPLOYMENT.md">https://github.com/govinda16293/CloudDrop/blob/main/docs/DEPLOYMENT.md</a></td></tr>
+</table>
+
+<h2>Second deployment (multi-cloud)</h2>
+<table>
+  <tr><th>What</th><th>Link</th></tr>
+  <tr><td>App on Google Cloud (Firebase Hosting)</td><td><a href="https://clouddrop-473512.web.app">https://clouddrop-473512.web.app</a></td></tr>
+  <tr><td>PDF analyser on Microsoft Azure</td><td><a href="https://clouddrop-analyzer-gp24.azurewebsites.net">https://clouddrop-analyzer-gp24.azurewebsites.net</a></td></tr>
+  <tr><td>Mirror on Vercel</td><td><a href="https://clouddrop-five.vercel.app">https://clouddrop-five.vercel.app</a></td></tr>
+</table>
+
+<p class="note">The AWS console links open the resources for those signed in to the project's AWS account. Sign-up on the live application is limited to @thapar.edu e-mail addresses.</p>
+</body>
+</html>
