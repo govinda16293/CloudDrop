@@ -22,7 +22,13 @@ Complete each unchecked item before final submission.
 - [ ] Rehearse: sign up, confirm e-mail, off-domain rejection, upload, search, download, delete.
 - [ ] Screenshots: live app, Supabase tables, storage bucket, auth users, Vercel deployment.
 
-## Before AWS deployment (optional, if AWS access becomes available)
+## AWS deployment (done 30 Nov 2026)
+
+- [x] Stack `clouddrop` deployed to `ap-southeast-2`: https://d1t82n20eqxrkk.cloudfront.net
+- [x] Site uploaded to S3 and served by CloudFront; API returns 401 without a token.
+- [ ] Sign up, confirm e-mail, add yourself to the Cognito `admins` group, capture screenshots.
+
+## Before AWS deployment (reference)
 
 - [ ] Install AWS CLI v2 and AWS SAM CLI on the deployment computer.
 - [ ] Configure a non-root AWS IAM identity with permission to create the documented stack resources.

@@ -1,99 +1,118 @@
 # CloudDrop
 
-A cloud-hosted library where Thapar students share notes, lab manuals, slides
-and question papers. UCS531 Cloud Computing project, Thapar Institute of
+A serverless library on AWS where Thapar students share notes, lab manuals,
+slides and question papers. UCS531 Cloud Computing project, Thapar Institute of
 Engineering and Technology.
 
-**Live on Google Cloud (Firebase Hosting):** https://clouddrop-473512.web.app
-**Mirror on Vercel:** https://clouddrop-five.vercel.app
+**Live on AWS:** https://d1t82n20eqxrkk.cloudfront.net (stack `clouddrop`, region `ap-southeast-2`, Sydney)
 **Source:** https://github.com/govinda16293/CloudDrop
 
 Students sign in with their `@thapar.edu` e-mail, upload a file once, tag it with
 its subject code, semester and type, and everyone on campus can find it next
-semester too. There is no server to maintain: hosting, sign-in, database and
-file storage are all managed cloud services, on free tiers.
+semester too. There is no server to maintain: every part is a managed AWS
+service that runs only when someone uses it.
+
+## Architecture on AWS
+
+```mermaid
+flowchart LR
+    U[Student browser<br/>React app]
+    subgraph AWS["AWS, region ap-southeast-2 (Sydney)"]
+        CF[CloudFront<br/>HTTPS + caching]
+        SITE[(S3 site bucket<br/>private)]
+        COG[Cognito user pool<br/>@thapar.edu only]
+        PRE[Lambda: pre sign-up<br/>domain check]
+        API[API Gateway REST<br/>Cognito authorizer, throttling]
+        FN[Lambda: files<br/>upload, search, download, delete]
+        ADM[Lambda: admin<br/>statistics]
+        DDB[(DynamoDB<br/>file details)]
+        S3[(S3 files bucket<br/>private, versioned)]
+        CW[CloudWatch<br/>logs, metrics, dashboard, alarm]
+    end
+    U -- "1. load site" --> CF --> SITE
+    U -- "2. sign in" --> COG
+    COG -. "on sign-up" .-> PRE
+    U -- "3. /api/* + ID token" --> CF --> API
+    API -- "verify token" --> COG
+    API --> FN
+    API --> ADM
+    FN --> DDB
+    FN -- "pre-sign" --> S3
+    U == "4. file bytes, pre-signed URL" ==> S3
+    FN -.-> CW
+```
+
+| Concern | AWS service |
+|---|---|
+| Hosting and CDN | S3 (private site bucket) behind CloudFront, HTTPS |
+| Sign-in | Cognito user pool; a pre-sign-up Lambda accepts only `@thapar.edu` |
+| Application logic | API Gateway (REST, Cognito authorizer, throttling) calling Python 3.14 Lambda functions |
+| File details | DynamoDB (on-demand) |
+| Files | Private, versioned S3 bucket; uploads and downloads use 5-minute pre-signed URLs |
+| Monitoring | CloudWatch logs, metrics, an alarm on API 5xx errors, and the `clouddrop-overview` dashboard |
+| Infrastructure as code | One AWS SAM template, `infra/template.yaml` |
+
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the design and
+[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for operating it.
 
 ## Features
 
 | Area | What students can do |
 |---|---|
-| Accounts | Sign up and sign in with a campus e-mail only, confirm by e-mail, reset a forgotten password |
-| Upload | Drag and drop a PDF, Word or PowerPoint file (up to 25 MB), with title, subject code, semester, type, tags and description |
-| Auto-fill | A PDF is read by the analyser on Azure App Service, which fills in page count, subject code and suggested tags |
+| Accounts | Sign up with a campus e-mail only, confirm with the code Cognito e-mails, sign in, reset a forgotten password |
+| Upload | Drag and drop a PDF, Word or PowerPoint file (up to 25 MB) straight to S3, with title, subject code, semester, type, tags and description |
 | Library | Search title, tags, file name and uploader; filter by subject, semester and type; sort by newest, most downloaded or title |
 | Shortcuts | One-click popular-subject filters and live totals (files, subjects, downloads) |
 | Sharing | Every search lives in the address (`#/library?subject=UCS531`), so a link opens the same results |
-| Files | Open PDFs and images in the browser, download any file through a 5-minute signed link, see download counts |
-| Saved | Save files to a personal list |
-| Live updates | New and removed files appear in every open Library instantly, with no refresh (Supabase Realtime) |
-| Reports | Flag a file as wrong subject, broken, duplicate or inappropriate |
+| Files | Download through a short-lived pre-signed S3 link; download counts |
 | My uploads | See and delete your own files |
-| Dashboard (admins) | Totals, files and downloads by subject, type and semester, most downloaded, latest uploads, reports to review (dismiss or remove the file), and a recent-activity log |
+| Dashboard (admins) | Totals, files by subject, type and semester, most downloaded, latest uploads, and API and Lambda metrics from CloudWatch |
 
-## Architecture
+### Second deployment: multi-cloud
 
-The app runs across three clouds. Google Cloud (Firebase Hosting) serves the React app, with Vercel as a mirror; Azure App Service runs the PDF analyser; the
-browser then talks to Supabase directly, and Supabase checks every request
-against the user's token and the database's Row Level Security rules.
+The same frontend also runs on a second stack, built while AWS account
+verification was pending, which adds saved files, reports, an activity log,
+live updates and a PDF analyser:
 
-```mermaid
-flowchart LR
-    U[Student browser<br/>React + Tailwind<br/>supabase-js]
-    V[Firebase Hosting / Vercel<br/>static build, global CDN, HTTPS]
-    G[Gmail SMTP<br/>confirm and reset e-mails]
-    subgraph S["Supabase, AWS ap-south-1 (Mumbai)"]
-        A[Auth<br/>@thapar.edu only, JWT]
-        P[(PostgreSQL<br/>profiles, files, bookmarks,<br/>reports, activity<br/>Row Level Security)]
-        ST[(Storage<br/>private bucket 'resources')]
-        R[Realtime<br/>changes to files]
-    end
-    AZ[Azure App Service<br/>PDF analyser]
-    U -- "1. load app" --> V
-    U -- "PDF + JWT" --> AZ
-    AZ -. "verify session" .-> A
-    U -- "2. sign in" --> A
-    A -- "e-mails" --> G
-    U -- "3. queries + JWT" --> P
-    U == "4. upload, signed download" ==> ST
-    R -. "5. live updates" .-> U
-```
+| Concern | Service |
+|---|---|
+| Hosting | Google Cloud Firebase Hosting, https://clouddrop-473512.web.app (mirror: https://clouddrop-five.vercel.app) |
+| Sign-in, database, files, live updates | Supabase (Auth, PostgreSQL with Row Level Security, Storage, Realtime) |
+| PDF analyser | Azure App Service, https://clouddrop-analyzer-gp24.azurewebsites.net |
 
-### Two deployments, one code base
-
-| Concern | Live (Vercel + Supabase) | Alternate design (AWS SAM, in this repo) |
-|---|---|---|
-| Hosting and CDN | Vercel | S3 + CloudFront |
-| Sign-in | Supabase Auth + database trigger | Cognito + pre-sign-up Lambda |
-| Application logic | Browser + Row Level Security + SQL functions | API Gateway + Python Lambda |
-| File details | Supabase PostgreSQL | DynamoDB |
-| Files | Private Supabase Storage, signed URLs | Private S3, pre-signed URLs |
-| Monitoring | Activity log written by database triggers | CloudWatch logs, metrics, dashboard |
-
-The live version moved to Vercel and Supabase while AWS account verification
-was pending. The AWS version is complete and tested locally against mocked AWS
-services (see [What has been verified](#what-has-been-verified)). The frontend
-picks its backend at start-up: Supabase when its build variables are set,
-otherwise `/config.json` (local or AWS mode). See
+The frontend picks its backend at start-up: Supabase when its build variables
+are set, otherwise `/config.json` (AWS Cognito or local mode). See
 [docs/LIVE_DEPLOYMENT.md](docs/LIVE_DEPLOYMENT.md) and
-[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+[docs/GOOGLE_CLOUD.md](docs/GOOGLE_CLOUD.md).
 
 ## Cloud computing concepts (UCS531)
 
 | Topic | Where it appears |
 |---|---|
-| Service models | Vercel (PaaS) hosts the app; Supabase is backend-as-a-service; students use CloudDrop as SaaS |
-| Serverless computing | No provisioned servers; the AWS design uses Lambda behind API Gateway |
-| Object storage | Files in a private storage bucket, moved directly between browser and storage |
-| Cloud databases | Managed PostgreSQL (DynamoDB in the AWS design) |
-| Identity and access management | Domain-restricted sign-up, JWT sessions, Row Level Security, least-privilege SQL functions |
-| Content delivery | Google's Firebase Hosting CDN and Vercel's edge network (CloudFront in the AWS design) |
-| Multi-cloud | Google (hosting), Microsoft Azure (PDF analysis on App Service), Supabase on AWS (auth, database, storage) |
-| Event-driven design | Database triggers write the activity log; Realtime pushes table changes to browsers |
+| Service models | AWS managed services (Lambda = FaaS, S3/DynamoDB/Cognito = managed PaaS); students use CloudDrop as SaaS |
+| Serverless computing | No provisioned servers: API Gateway invokes Lambda per request, scaling to zero |
+| Object storage | Private, versioned S3 bucket; browser uploads and downloads directly with pre-signed URLs |
+| Cloud databases | DynamoDB (NoSQL, on-demand); PostgreSQL in the second deployment |
+| Identity and access management | Cognito user pool and groups, API Gateway authorizer, least-privilege IAM roles per Lambda |
+| Content delivery | CloudFront in front of S3 and API Gateway |
+| Infrastructure as code | The whole AWS stack is one SAM/CloudFormation template, deployed with one command |
+| Multi-cloud | Second deployment: Google (hosting), Microsoft Azure (PDF analysis), Supabase (auth, database, storage) |
+| Event-driven design | Cognito triggers a Lambda on sign-up; in the second deployment, database triggers and Realtime |
 | Elasticity and pay-per-use | Free tiers that scale with traffic and cost nothing when idle |
 | Multi-tenancy | One database and bucket for all students, separated by per-user policies |
-| Monitoring | Admin dashboard and activity log (CloudWatch in the AWS design) |
+| Monitoring | CloudWatch logs, metrics, alarm and dashboard; metrics shown on the admin dashboard |
 
 ## Security
+
+AWS deployment:
+
+- Sign-up only for `@thapar.edu` addresses, enforced by a Cognito pre-sign-up Lambda; e-mail confirmation required.
+- API Gateway rejects any request without a valid Cognito ID token; admin routes also require the `admins` group.
+- Both S3 buckets block public access; the site is reachable only through CloudFront, files only through 5-minute pre-signed URLs.
+- Each Lambda has its own IAM role with only the DynamoDB and S3 actions it uses (checked by a test).
+- API Gateway throttling limits abuse; CloudWatch raises an alarm on server errors.
+
+Second deployment (Supabase):
 
 - Sign-up only for `@thapar.edu` addresses, checked in the browser and by a database trigger; e-mail confirmation required.
 - Row Level Security on every table: signed-in users read the library; users change only their own files, bookmarks and reports; only admins see reports and the activity log.
@@ -101,7 +120,7 @@ otherwise `/config.json` (local or AWS mode). See
 - The browser holds only the public (anon) key. Counting downloads and writing the activity log run in `security definer` functions that do one thing each.
 - All traffic is HTTPS. Supabase's security advisor reported no warnings.
 
-## Set up the live version
+## Set up the second deployment (Supabase + Google + Azure)
 
 1. **Supabase project** with `profiles` and `files` tables and a private
    `resources` bucket (created in the Supabase dashboard).
@@ -148,11 +167,19 @@ and live updates exist only in the Supabase version.
 ## Deploy the AWS version
 
 ```bash
+aws login
+```
+
+```bash
 ./scripts/deploy.sh
 ```
 
-Read [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) first: what to install, how to
-make an admin, what it costs and how to delete it all.
+The script builds the Lambda package with SAM, deploys the stack to the CLI's
+region, builds the site, uploads it to S3 and refreshes CloudFront, then prints
+the live address. The live stack was deployed this way to `ap-southeast-2`.
+Read [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for what to install, how to make
+an admin, costs, and how to delete it all (`aws cloudformation delete-stack
+--stack-name clouddrop`).
 
 ## Tests
 
@@ -169,9 +196,9 @@ make test
 
 ## Tech stack
 
-React 18, Vite, Tailwind CSS v4, `@supabase/supabase-js`, Supabase (Auth,
-PostgreSQL, Storage, Realtime), Vercel. AWS design: Python 3.14 Lambda, API
-Gateway, Cognito, DynamoDB, S3, CloudFront, CloudWatch, AWS SAM.
+AWS: Python 3.14 Lambda, API Gateway, Cognito, DynamoDB, S3, CloudFront,
+CloudWatch, AWS SAM. Frontend: React 18, Vite, Tailwind CSS v4. Second
+deployment: Supabase, Google Firebase Hosting, Azure App Service (Node), Vercel.
 
 ## What is where
 
@@ -199,15 +226,16 @@ Gateway, Cognito, DynamoDB, S3, CloudFront, CloudWatch, AWS SAM.
 
 ## What has been verified
 
-- **Live (Vercel + Supabase):** sign-up, sign-in, upload, search, filters,
+- **Second deployment (Supabase):** sign-up, sign-in, upload, search, filters,
   sort, preview, download, delete, saved files, reports, activity log and live
   updates work at https://clouddrop-five.vercel.app. Gmail SMTP is configured
   for confirmation and reset e-mails.
 - **Locally:** all tests above pass; the full flow was run in a browser in
   local mode, and a downloaded file matched the upload byte for byte.
-- **Not verified:** the AWS stack has not been deployed to a real AWS account.
-  The template passes `cfn-lint` and `sam build`, and the IAM test guards
-  permissions, but the first real deploy may still surface an issue.
+- **AWS:** the stack `clouddrop` deployed to account region `ap-southeast-2`
+  (CREATE_COMPLETE); the site is served by CloudFront at
+  https://d1t82n20eqxrkk.cloudfront.net, and the API rejects unsigned requests
+  with 401.
 
 ## Team
 

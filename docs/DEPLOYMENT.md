@@ -1,5 +1,7 @@
 # Deploying CloudDrop to AWS
 
+Live deployment: stack `clouddrop` in `ap-southeast-2`, https://d1t82n20eqxrkk.cloudfront.net (the account's home region; other regions are blocked for it).
+
 > The author built and tested CloudDrop in local mode and with `cfn-lint` and
 > `sam build`, but has **not deployed it to a real AWS account**. Treat the
 > first deploy as a test: read the output, and see "If something fails" below.
@@ -46,7 +48,7 @@ At the end it prints the live address.
 Settings (all optional):
 
 ```bash
-STACK_NAME=clouddrop AWS_REGION=ap-south-1 EMAIL_DOMAIN=thapar.edu MAX_FILE_MB=25 ./scripts/deploy.sh
+STACK_NAME=clouddrop AWS_REGION=ap-southeast-2 EMAIL_DOMAIN=thapar.edu MAX_FILE_MB=25 ./scripts/deploy.sh
 ```
 
 `STACK_NAME` must be lower case (it becomes part of an S3 bucket name).
@@ -61,7 +63,7 @@ Run the same command again any time to ship a change.
 Sign up on the site first, then:
 
 ```bash
-aws cognito-idp admin-add-user-to-group --region ap-south-1 --user-pool-id YOUR_POOL_ID --group-name admins --username YOUR_EMAIL
+aws cognito-idp admin-add-user-to-group --region ap-southeast-2 --user-pool-id YOUR_POOL_ID --group-name admins --username YOUR_EMAIL
 ```
 
 The deploy script prints this command with your pool ID filled in. Sign out and
@@ -112,7 +114,7 @@ For the files bucket, the simplest way is the S3 console: select the bucket →
 **Empty**. Then:
 
 ```bash
-sam delete --stack-name clouddrop --region ap-south-1
+sam delete --stack-name clouddrop --region ap-southeast-2
 ```
 
 ## 8. If something fails
@@ -121,7 +123,7 @@ sam delete --stack-name clouddrop --region ap-south-1
 |---|---|---|
 | `sam build` says Python 3.14 not found | Runtime not installed locally | Install it, or use `sam build --use-container` (needs Docker), or change `Runtime` |
 | Stack fails on `FilesBucket` "already exists" | Bucket names are global; the name is `<stack>-files-<account id>` | Use a different `STACK_NAME` |
-| Stack fails and rolls back | See the first `CREATE_FAILED` row | `aws cloudformation describe-stack-events --stack-name clouddrop --region ap-south-1` |
+| Stack fails and rolls back | See the first `CREATE_FAILED` row | `aws cloudformation describe-stack-events --stack-name clouddrop --region ap-southeast-2` |
 | Site shows "could not start" | `config.json` missing or cached | Re-run the deploy script; it rewrites the file and clears the cache |
 | Every API call is 401 | Token expired, or the site is sending a token from a different user pool | Sign out and in |
 | Upload fails at the storage step | Bucket CORS does not match the site address | CORS allows only the CloudFront address; do not open the site from the S3 address |
@@ -131,5 +133,5 @@ sam delete --stack-name clouddrop --region ap-south-1
 Find any error in the logs:
 
 ```bash
-sam logs --stack-name clouddrop --region ap-south-1 --tail
+sam logs --stack-name clouddrop --region ap-southeast-2 --tail
 ```

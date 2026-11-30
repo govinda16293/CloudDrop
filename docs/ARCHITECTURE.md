@@ -15,7 +15,7 @@ There is no virtual machine to patch, scale or pay for at 3 a.m.
 flowchart LR
     U[Student browser<br/>React app]
 
-    subgraph AWS["AWS, region ap-south-1"]
+    subgraph AWS["AWS, region ap-southeast-2 (Sydney)"]
         CF[CloudFront<br/>HTTPS + caching]
         SITE[(S3 site bucket<br/>private)]
         COG[Cognito user pool<br/>college e-mail login]
