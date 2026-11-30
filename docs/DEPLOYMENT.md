@@ -11,10 +11,10 @@
 | An AWS account | Where it runs. Free tier or AWS Educate credits are enough. | |
 | AWS CLI v2 | Talks to AWS | `aws --version` |
 | AWS SAM CLI | Builds and deploys the template | `sam --version` |
-| Python 3.13 | SAM builds the Lambda package with it | `python3.13 --version` |
+| Python 3.14 | SAM builds the Lambda package with it | `python3.14 --version` |
 | Node.js 20+ | Builds the site | `node --version` |
 
-No Python 3.13? Either install it, or change `Runtime: python3.13` in
+No Python 3.14? Either install it, or change `Runtime: python3.14` in
 `infra/template.yaml` to the version you have (3.11 or newer).
 
 Set up credentials once:
@@ -119,7 +119,7 @@ sam delete --stack-name clouddrop --region ap-south-1
 
 | Symptom | Likely cause | Fix |
 |---|---|---|
-| `sam build` says Python 3.13 not found | Runtime not installed locally | Install it, or use `sam build --use-container` (needs Docker), or change `Runtime` |
+| `sam build` says Python 3.14 not found | Runtime not installed locally | Install it, or use `sam build --use-container` (needs Docker), or change `Runtime` |
 | Stack fails on `FilesBucket` "already exists" | Bucket names are global; the name is `<stack>-files-<account id>` | Use a different `STACK_NAME` |
 | Stack fails and rolls back | See the first `CREATE_FAILED` row | `aws cloudformation describe-stack-events --stack-name clouddrop --region ap-south-1` |
 | Site shows "could not start" | `config.json` missing or cached | Re-run the deploy script; it rewrites the file and clears the cache |

@@ -12,7 +12,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 STACK_NAME="${STACK_NAME:-clouddrop}"
-AWS_REGION="${AWS_REGION:-ap-south-1}"
+AWS_REGION="${AWS_REGION:-$(aws configure get region 2>/dev/null || echo ap-south-1)}"
 EMAIL_DOMAIN="${EMAIL_DOMAIN:-thapar.edu}"
 MAX_FILE_MB="${MAX_FILE_MB:-25}"
 

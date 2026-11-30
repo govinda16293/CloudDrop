@@ -160,7 +160,7 @@ def test_cloudfront_serves_the_site_and_proxies_the_api(resources):
 def test_lambda_package_is_the_backend_source_only(resources):
     template = load_template()
     assert template["Globals"]["Function"]["CodeUri"] == "../backend/src"
-    assert template["Globals"]["Function"]["Runtime"] == "python3.13"
+    assert template["Globals"]["Function"]["Runtime"] == "python3.14"
 
 
 def test_files_function_gets_the_per_user_limit(resources):

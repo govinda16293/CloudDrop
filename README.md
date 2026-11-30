@@ -170,7 +170,7 @@ make test
 ## Tech stack
 
 React 18, Vite, Tailwind CSS v4, `@supabase/supabase-js`, Supabase (Auth,
-PostgreSQL, Storage, Realtime), Vercel. AWS design: Python 3.13 Lambda, API
+PostgreSQL, Storage, Realtime), Vercel. AWS design: Python 3.14 Lambda, API
 Gateway, Cognito, DynamoDB, S3, CloudFront, CloudWatch, AWS SAM.
 
 ## What is where
