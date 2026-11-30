@@ -52,7 +52,8 @@ USER_POOL_CLIENT_ID="$(output UserPoolClientId)"
 
 echo "==> Building the site"
 npm --prefix frontend ci
-npm --prefix frontend run build
+# --mode aws skips .env.production.local (the Supabase settings), so this build uses Cognito.
+npm --prefix frontend run build -- --mode aws
 
 # The site reads its settings at run time, so the same build works anywhere.
 cat > frontend/dist/config.json <<JSON
