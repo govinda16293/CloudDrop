@@ -55,6 +55,13 @@ flowchart LR
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the design and
 [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for operating it.
 
+## Screenshots (live AWS deployment)
+
+| | |
+|---|---|
+| ![Sign-in](docs/screenshots/1-sign-in.webp) Sign-in (Cognito, `@thapar.edu` only) | ![Library](docs/screenshots/2-library.webp) Library with search, filters and sort |
+| ![Upload](docs/screenshots/3-upload.webp) Upload straight to S3 | ![Dashboard](docs/screenshots/5-dashboard-cloudwatch.webp) Admin dashboard with CloudWatch metrics |
+
 ## Features
 
 | Area | What students can do |
