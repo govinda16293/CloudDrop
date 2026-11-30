@@ -251,4 +251,4 @@ deployment: Supabase, Google Firebase Hosting, Azure App Service (Node), Vercel.
 | Ashish Bajaj | 1024030096 |
 | Govind | 1024030968 |
 
-Lab group: 3C14 · Advisor: Anil Singh
+Lab group: 3C14 · Advisor: Prof. Anil Singh
