@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CloudDrop — Project Report, UCS531 Cloud Computing</title>
+<style>
+  @page { size: A4; margin: 25mm 25mm 22mm 30mm;
+    @bottom-center { content: counter(page); font: 11pt "Times New Roman", serif; } }
+  @page :first { @bottom-center { content: none; } }
+  html, body { margin: 0; font: 12pt/1.5 "Times New Roman", Times, serif; color: #000; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  p { margin: 0 0 8pt; text-align: justify; }
+  h1 { font-size: 14pt; font-weight: bold; text-transform: uppercase; margin: 16pt 0 6pt; break-after: avoid; }
+  h2 { font-size: 12pt; font-weight: bold; margin: 10pt 0 4pt; break-after: avoid; }
+  ul, ol { margin: 0 0 8pt; padding-left: 22pt; }
+  li { margin: 0 0 3pt; text-align: justify; }
+  code { font: 10.5pt "Courier New", monospace; }
+  table { width: 100%; border-collapse: collapse; margin: 4pt 0 4pt; font-size: 11pt; line-height: 1.3; break-inside: avoid; }
+  th, td { border: 0.8pt solid #000; padding: 3pt 6pt; vertical-align: top; text-align: left; }
+  th { font-weight: bold; background: #e9e9e9; }
+  .cap { text-align: center; font-size: 11pt; margin: 3pt 0 10pt; }
+  figure { margin: 8pt 0 2pt; text-align: center; break-inside: avoid; }
+  figure img { max-width: 100%; border: 0.6pt solid #888; }
+  .row { display: flex; gap: 10pt; }
+  .row figure { flex: 1; }
+
+  /* title page */
+  .title-page { height: 245mm; display: flex; flex-direction: column; align-items: center; text-align: center; break-after: page; }
+  .title-page .small { font-size: 12pt; margin-top: 6pt; }
+  .title-page .project { font-size: 22pt; font-weight: bold; margin-top: 14mm; letter-spacing: 0.5pt; }
+  .title-page .subtitle { font-size: 14pt; font-style: italic; margin-top: 4pt; }
+  .title-page .course { font-size: 13pt; margin-top: 12mm; line-height: 1.6; }
+  .title-page .logo { margin-top: 12mm; width: 34mm; height: 34mm; border: 1pt dashed #999; display: flex; align-items: center; justify-content: center; font-size: 9pt; color: #999; }
+  .title-page .people { display: flex; justify-content: space-between; width: 100%; margin-top: 14mm; text-align: left; font-size: 12pt; }
+  .title-page .people .right { text-align: right; }
+  .title-page .people b { display: block; text-decoration: underline; margin-bottom: 4pt; }
+  .title-page .people table { width: auto; border: 0; margin: 0; font-size: 12pt; }
+  .title-page .people td { border: 0; padding: 1pt 10pt 1pt 0; }
+  .title-page .dept { margin-top: auto; font-size: 13pt; font-weight: bold; line-height: 1.5; }
+  .title-page .date { font-size: 12pt; margin-top: 4pt; }
+  .diagram { break-inside: avoid; margin: 6pt 0 0; }
+  .refs li { font-size: 11pt; text-align: left; }
+</style>
+</head>
+<body>
+
+<section class="title-page">
+  <div class="small">A Project Report on</div>
+  <div class="project">CLOUDDROP</div>
+  <div class="subtitle">A Serverless Campus Resource Sharing Platform on AWS</div>
+  <div class="course">submitted in partial fulfilment of the requirements of the course<br><b>UCS531 – Cloud Computing</b></div>
+  <div class="logo">[Institute logo]</div>
+  <div class="people">
+    <div>
+      <b>Submitted by</b>
+      <table>
+        <tr><td>Ashish Bajaj</td><td>1024030096</td></tr>
+        <tr><td>Govind</td><td>1024030968</td></tr>
+      </table>
+    </div>
+    <div class="right">
+      <b>Submitted to</b>
+      Anil Singh
+    </div>
+  </div>
+  <div class="dept">Computer Science and Engineering Department<br>Thapar Institute of Engineering and Technology, Patiala<br><span style="font-weight:normal">(Deemed to be University)</span></div>
+  <div class="date">November 2026</div>
+</section>
+
+<h1>1. Introduction</h1>
+<h2>1.1 Problem statement</h2>
+<p>Course material at Thapar — notes, lab manuals, slides and previous question papers — is scattered across WhatsApp groups, personal drives and e-mail. It is hard to search, depends on individuals to forward it, and is effectively lost at the end of each semester. Students need a single, searchable and access-controlled library that is available at any time and costs nothing to run when idle.</p>
+<h2>1.2 Objectives</h2>
+<ol>
+  <li>Allow only verified <code>@thapar.edu</code> users to sign up, sign in and reset passwords.</li>
+  <li>Store uploaded files in private cloud object storage, tagged by subject code, semester, type and keywords.</li>
+  <li>Let students search, filter, sort and download files through short-lived signed links.</li>
+  <li>Let uploaders delete their own files and give administrators usage and platform metrics.</li>
+  <li>Use only managed, pay-per-use cloud services, so that there is no server to maintain and the system scales automatically.</li>
+</ol>
+
+<h1>2. System Architecture</h1>
+<p>CloudDrop is deployed on Amazon Web Services as a single serverless stack in region <i>ap-southeast-2</i> (Sydney) and is live at <i>https://d1t82n20eqxrkk.cloudfront.net</i>. Page and API traffic flow through CloudFront, while file contents travel directly between the browser and Amazon S3 on pre-signed URLs, so the Lambda functions never carry large files (Fig. 1). The entire stack is described as code in a single AWS SAM (CloudFormation) template.</p>
+
+<figure class="diagram">
+<svg viewBox="0 0 760 300" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Times New Roman, serif">
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#000"/></marker></defs>
+  <rect x="150" y="10" width="596" height="282" rx="6" fill="none" stroke="#000" stroke-dasharray="5 4"/>
+  <text x="162" y="30" font-size="13" font-style="italic">AWS Cloud — region ap-southeast-2 (one SAM / CloudFormation stack)</text>
+  <rect x="12" y="118" width="118" height="60" rx="4" fill="#eee" stroke="#000"/>
+  <text x="71" y="144" text-anchor="middle" font-size="14" font-weight="bold">Student</text>
+  <text x="71" y="162" text-anchor="middle" font-size="12">Web browser</text>
+  <g font-size="14" font-weight="bold" text-anchor="middle">
+    <rect x="168" y="48" width="138" height="50" rx="4" fill="#fff" stroke="#000"/><text x="237" y="70">CloudFront</text>
+    <rect x="168" y="126" width="138" height="50" rx="4" fill="#fff" stroke="#000"/><text x="237" y="148">Cognito</text>
+    <rect x="168" y="218" width="138" height="50" rx="4" fill="#fff" stroke="#000"/><text x="237" y="240">S3 (files)</text>
+    <rect x="352" y="48" width="138" height="50" rx="4" fill="#fff" stroke="#000"/><text x="421" y="70">S3 (website)</text>
+    <rect x="352" y="126" width="138" height="50" rx="4" fill="#fff" stroke="#000"/><text x="421" y="148">API Gateway</text>
+    <rect x="536" y="88" width="138" height="50" rx="4" fill="#fff" stroke="#000"/><text x="605" y="110">AWS Lambda</text>
+    <rect x="536" y="168" width="138" height="50" rx="4" fill="#fff" stroke="#000"/><text x="605" y="190">DynamoDB</text>
+    <rect x="536" y="242" width="138" height="38" rx="4" fill="#fff" stroke="#000"/><text x="605" y="266">CloudWatch</text>
+  </g>
+  <g font-size="11.5" text-anchor="middle">
+    <text x="237" y="88">HTTPS, caching</text><text x="237" y="166">@thapar.edu, JWT</text><text x="237" y="258">private, versioned</text>
+    <text x="421" y="88">React build</text><text x="421" y="166">token check</text>
+    <text x="605" y="128">Python 3.14</text><text x="605" y="208">file metadata</text>
+  </g>
+  <g fill="none" stroke="#000" stroke-width="1.2">
+    <path d="M130 136 H150 V73 H166" marker-end="url(#a)"/>
+    <path d="M130 151 H166" marker-end="url(#a)"/>
+    <path d="M306 73 H350" marker-end="url(#a)"/>
+    <path d="M306 64 H330 V151 H350" marker-end="url(#a)"/>
+    <path d="M490 151 H512 V113 H534" marker-end="url(#a)"/>
+    <path d="M605 138 V166" marker-end="url(#a)"/>
+    <path d="M674 113 H700 V261 H676" marker-end="url(#a)" stroke-dasharray="3 3"/>
+    <path d="M534 125 H520 V243 H308" marker-end="url(#a)"/>
+    <path d="M90 178 V243 H166" marker-end="url(#a)" stroke-width="2"/>
+  </g>
+  <text x="18" y="214" font-size="11.5" font-style="italic">file bytes via</text>
+  <text x="18" y="228" font-size="11.5" font-style="italic">pre-signed URL</text>
+  <text x="372" y="238" font-size="11.5">pre-signed URLs</text>
+</svg>
+</figure>
+<div class="cap">Fig. 1: System architecture of CloudDrop on AWS</div>
+
+<table>
+  <tr><th>Layer</th><th>AWS service</th><th>Role in CloudDrop</th></tr>
+  <tr><td>Delivery</td><td>CloudFront, private S3 bucket</td><td>Serves the React application over HTTPS; routes <code>/api/*</code> to API Gateway</td></tr>
+  <tr><td>Identity</td><td>Cognito, pre-sign-up Lambda</td><td>Accounts limited to <code>@thapar.edu</code>; e-mail confirmation; <code>admins</code> group</td></tr>
+  <tr><td>API</td><td>API Gateway (REST)</td><td>Validates the Cognito token on every request; throttling</td></tr>
+  <tr><td>Compute</td><td>AWS Lambda (Python 3.14)</td><td>File operations (upload, search, download, delete) and admin statistics</td></tr>
+  <tr><td>Database</td><td>DynamoDB (on-demand)</td><td>File metadata, indexed by subject and uploader</td></tr>
+  <tr><td>Storage</td><td>S3 (private, versioned)</td><td>File storage; 5-minute pre-signed upload and download URLs</td></tr>
+  <tr><td>Monitoring</td><td>CloudWatch</td><td>Logs, metrics, an alarm on API server errors, and an operations dashboard</td></tr>
+</table>
+<div class="cap">Table 1: AWS services used and their roles</div>
+
+<h1>3. Implementation</h1>
+<p>The frontend is a React 18 single-page application built with Vite and Tailwind CSS. The backend consists of Python Lambda functions without third-party packages, using the boto3 SDK provided by the Lambda runtime. Table 2 summarises how each feature is implemented.</p>
+<table>
+  <tr><th>Feature</th><th>Implementation</th></tr>
+  <tr><td>Authentication</td><td>Cognito via <code>amazon-cognito-identity-js</code>: sign-up, confirmation code, SRP sign-in, password reset</td></tr>
+  <tr><td>Upload</td><td>Lambda validates the details and returns a pre-signed S3 PUT URL; the browser uploads directly; a second call records the file in DynamoDB</td></tr>
+  <tr><td>Search</td><td>DynamoDB query by subject; filters for text, semester and type; sorting; paginated results</td></tr>
+  <tr><td>Download</td><td>Lambda issues a 5-minute pre-signed GET URL and increments the download count</td></tr>
+  <tr><td>Delete</td><td>Allowed only to the uploader or an administrator; S3 object and DynamoDB item removed together</td></tr>
+  <tr><td>Dashboard</td><td>Admin Lambda aggregates DynamoDB data and reads API Gateway and Lambda metrics from CloudWatch</td></tr>
+  <tr><td>Deployment</td><td>One script: <code>sam build</code>, <code>sam deploy</code>, website build, <code>aws s3 sync</code>, CloudFront invalidation</td></tr>
+</table>
+<div class="cap">Table 2: Implementation of the main features</div>
+
+<h1>4. Cloud Computing Concepts Applied</h1>
+<table>
+  <tr><th>UCS531 topic</th><th>Application in CloudDrop</th></tr>
+  <tr><td>Serverless computing</td><td>API Gateway invokes Lambda per request; no servers are provisioned; scales to zero when idle</td></tr>
+  <tr><td>Service models</td><td>Lambda (FaaS) and managed platform services (S3, DynamoDB, Cognito); CloudDrop is delivered to students as SaaS</td></tr>
+  <tr><td>Cloud storage</td><td>Private, versioned S3 object storage with direct browser transfer through pre-signed URLs</td></tr>
+  <tr><td>NoSQL databases</td><td>DynamoDB in on-demand capacity mode</td></tr>
+  <tr><td>Identity and access management</td><td>Cognito user pool and groups, API Gateway authorizer, one least-privilege IAM role per function</td></tr>
+  <tr><td>Content delivery network</td><td>CloudFront in front of the static website and the API</td></tr>
+  <tr><td>Infrastructure as code</td><td>The complete stack is one SAM/CloudFormation template, deployed by one command</td></tr>
+  <tr><td>Monitoring and elasticity</td><td>CloudWatch logs, metrics, alarm and dashboard; pay-per-use services that scale with demand</td></tr>
+</table>
+<div class="cap">Table 3: Mapping of syllabus topics to the project</div>
+
+<h1>5. Security</h1>
+<ul>
+  <li><b>Campus-only accounts:</b> a Cognito pre-sign-up Lambda rejects any e-mail outside <code>@thapar.edu</code>; e-mail confirmation is mandatory.</li>
+  <li><b>Authorisation on every request:</b> the API Gateway Cognito authorizer rejects requests without a valid token (HTTP 401); administrative routes also require the <code>admins</code> group.</li>
+  <li><b>Private storage:</b> both S3 buckets block public access; the website is reachable only through CloudFront and files only through 5-minute pre-signed URLs.</li>
+  <li><b>Least privilege:</b> each Lambda function has its own IAM role limited to the actions it uses, verified by an automated test.</li>
+  <li><b>Availability and abuse protection:</b> API Gateway throttling, a CloudWatch alarm on server errors, and HTTPS throughout.</li>
+</ul>
+
+<h1>6. Testing and Results</h1>
+<p>A total of 331 automated tests pass: 241 backend tests (pytest) covering validation, DynamoDB and S3 access, every API route and permissions — including a test that checks the template's IAM policy allows every AWS call the code makes — and 90 frontend tests (Vitest). The template passes <code>cfn-lint</code> and <code>sam build</code>. The CloudFormation stack deployed with status CREATE_COMPLETE, and the live API returns HTTP 401 to unsigned requests. On the live system, sign-up, e-mail confirmation, sign-in, the library, the upload form and the administrator dashboard were exercised in a browser; upload, search, download and delete were verified end to end in local mode on the same Lambda code.</p>
+
+<h1>7. Working Demonstration</h1>
+<p>The following screenshots were captured from the live AWS deployment on 30 November 2026.</p>
+<figure><img src="../screenshots/1-sign-in.jpg" style="width:72%">
+<div class="cap">Fig. 2: Sign-in page served through CloudFront; only <code>@thapar.edu</code> accounts are accepted</div></figure>
+<div class="row">
+  <figure><img src="../screenshots/2-library.jpg"><div class="cap">Fig. 3: Library with search, filters and sorting</div></figure>
+  <figure><img src="../screenshots/3-upload.jpg"><div class="cap">Fig. 4: Upload form (direct upload to S3)</div></figure>
+</div>
+<figure><img src="../screenshots/5-dashboard-cloudwatch.jpg" style="width:72%">
+<div class="cap">Fig. 5: Administrator dashboard with live CloudWatch metrics (10 API requests, 420 ms average latency, 9 Lambda invocations, 0 errors)</div></figure>
+
+<h1>8. Conclusion and Future Scope</h1>
+<p>CloudDrop meets all five objectives using AWS free-tier, pay-per-use services with no server to maintain. The project demonstrates how managed cloud services — content delivery, identity, serverless functions, NoSQL and object storage, defined as code and monitored with CloudWatch — enable a small team to build and deploy a secure, scalable application within one semester. Future work includes full-text search, file ratings, reporting of incorrect uploads and per-course collections.</p>
+
+<h1>References</h1>
+<ol class="refs">
+  <li>Amazon Web Services, <i>AWS Lambda Developer Guide</i>, docs.aws.amazon.com/lambda.</li>
+  <li>Amazon Web Services, <i>AWS Serverless Application Model Developer Guide</i>, docs.aws.amazon.com/serverless-application-model.</li>
+  <li>Amazon Web Services, <i>Amazon S3 User Guide: Sharing objects with presigned URLs</i>, docs.aws.amazon.com/AmazonS3.</li>
+  <li>Amazon Web Services, <i>Amazon Cognito Developer Guide</i>, docs.aws.amazon.com/cognito.</li>
+  <li>Project source code and documentation: github.com/govinda16293/CloudDrop.</li>
+</ol>
+</body>
+</html>
